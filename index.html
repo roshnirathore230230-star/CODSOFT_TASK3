@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ledger — Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+ 
+  <div class="ledger-lines" aria-hidden="true"></div>
+
+  <div class="app">
+
+    <!-- ============ HEADER ============ -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">₹</span>
+        <div class="brand-text">
+          <h1>Ledger</h1>
+          <p>Personal expense &amp; income tracker</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="topbar-date" id="todayDate"></span>
+      </div>
+    </header>
+
+    <!-- ============ SUMMARY CARDS ============ -->
+    <section class="summary-grid" aria-label="Financial overview">
+      <div class="card card-balance">
+        <div class="card-top">
+          <span class="card-label">Total Balance</span>
+          <span class="card-icon">◆</span>
+        </div>
+        <p class="card-value" id="totalBalance">₹0.00</p>
+        <span class="card-sub" id="balanceSub">Everything you have, net</span>
+      </div>
+
+      <div class="card card-income">
+        <div class="card-top">
+          <span class="card-label">Total Income</span>
+          <span class="card-icon">▲</span>
+        </div>
+        <p class="card-value" id="totalIncome">₹0.00</p>
+        <span class="card-sub" id="incomeCount">0 entries</span>
+      </div>
+
+      <div class="card card-expense">
+        <div class="card-top">
+          <span class="card-label">Total Expenses</span>
+          <span class="card-icon">▼</span>
+        </div>
+        <p class="card-value" id="totalExpense">₹0.00</p>
+        <span class="card-sub" id="expenseCount">0 entries</span>
+      </div>
+    </section>
+
+    <div class="main-grid">
+
+      <!-- ============ ADD / EDIT TRANSACTION FORM ============ -->
+      <section class="panel form-panel" aria-label="Add transaction">
+        <h2 class="panel-title">New Entry</h2>
+        <p class="panel-sub">Record it while it's fresh.</p>
+
+        <form id="transactionForm" novalidate>
+          <input type="hidden" id="editId" />
+
+          <div class="type-toggle" role="radiogroup" aria-label="Transaction type">
+            <button type="button" class="type-btn active" data-type="expense" id="expenseTypeBtn" role="radio" aria-checked="true">
+              Expense
+            </button>
+            <button type="button" class="type-btn" data-type="income" id="incomeTypeBtn" role="radio" aria-checked="false">
+              Income
+            </button>
+          </div>
+
+          <div class="field">
+            <label for="amount">Amount (₹)</label>
+            <input type="number" id="amount" placeholder="0.00" step="0.01" min="0" inputmode="decimal" />
+            <span class="error-msg" id="amountError"></span>
+          </div>
+
+          <div class="field">
+            <label for="description">Description</label>
+            <input type="text" id="description" placeholder="e.g. Groceries at DMart" maxlength="60" />
+            <span class="error-msg" id="descriptionError"></span>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category">
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Salary">Salary</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="date">Date</label>
+              <input type="date" id="date" />
+              <span class="error-msg" id="dateError"></span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="submitBtn">Add Entry</button>
+            <button type="button" class="btn-ghost" id="cancelEditBtn" hidden>Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ============ TRANSACTIONS PANEL ============ -->
+      <section class="panel list-panel" aria-label="Transaction history">
+        <div class="list-header">
+          <div>
+            <h2 class="panel-title">History</h2>
+            <p class="panel-sub" id="historyCount">0 transactions</p>
+          </div>
+
+          <div class="list-controls">
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+              <input type="text" id="searchInput" placeholder="Search description…" />
+            </div>
+            <select id="categoryFilter" aria-label="Filter by category">
+              <option value="all">All categories</option>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Salary">Salary</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ledger column headings (desktop) -->
+        <div class="row-heading" aria-hidden="true">
+          <span>Description</span>
+          <span>Category</span>
+          <span>Date</span>
+          <span class="align-right">Amount</span>
+          <span class="align-right">Actions</span>
+        </div>
+
+        <div id="transactionList" class="transaction-list"></div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-glyph">§</div>
+          <p class="empty-title">No entries yet</p>
+          <p class="empty-sub">Add your first income or expense above — it'll show up here.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="app-footer">
+      <p>Data is stored only in this browser (Local Storage). Nothing leaves your device.</p>
+    </footer>
+  </div>
+
+  <!-- Toast notification for validation / feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
